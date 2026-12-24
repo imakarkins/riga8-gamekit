@@ -1,6 +1,6 @@
 # The recipe: a RĪGA-8 game with a coding agent
 
-Most of the console's 31 games were made by people working with coding agents: a person with
+Most of the console's games were made by people working with coding agents: a person with
 an idea and the taste, an agent with the patience for 6502 banks and sprite flicker. This is how.
 It works with any agent that can run shell commands in this repository (Claude Code, Codex, Cursor
 and others). [AGENTS.md](../AGENTS.md) is what the agent reads; this page is for you.

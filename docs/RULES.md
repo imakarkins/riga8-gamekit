@@ -3,7 +3,7 @@
 Three kinds of rule, in order of how hard they are:
 
 1. **The console needs it**: break it and the game does not work, or looks broken, on a RĪGA-8.
-2. **A good RĪGA-8 game**: the bar the console's own 31 games are held to. Not enforced, but
+2. **A good RĪGA-8 game**: the bar the console's own games are held to. Not enforced, but
    people will notice.
 3. **House rules**: what MAKE RIGA asks of games that go on the card it ships, or that we show.
    For your own card, your choice; we recommend them.
