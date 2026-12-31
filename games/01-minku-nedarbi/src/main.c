@@ -1,4 +1,4 @@
-/* KAĶU NEDARBI (Cat Mischief): two cats, one room, ninety seconds, nothing left on the shelves.
+/* MINKU NEDARBI (Kitty Mischief): two cats, one room, ninety seconds, nothing left on the shelves.
  * main.c: start-up, the state machine, the round's clock and score, sound.
  */
 #include "game.h"

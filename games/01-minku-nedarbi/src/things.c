@@ -19,10 +19,6 @@ static u16 ms_x[NMOUSE], ms_t[NMOUSE];
 u8 sp_state, sp_x, sp_y, sp_tgt;
 static u16 sp_t;
 
-u8 fi_state, fi_x, fi_y, fi_lean;      /* fi_y: how far the fish is out, 0..16 */
-u16 fi_t;
-static u8 fi_slot;
-
 u8 fx_t[4], fx_x[4], fx_y[4], fx_type[4];
 static u8 fx_next, up_next;
 u8 pop_t[2], pop_x[2], pop_y[2], pop_txt[2][4];
@@ -89,8 +85,7 @@ void things_reset(void)
     }
     sp_state = SP_AWAY;
     sp_t = SECS(8);
-    fi_state = FI_AWAY;
-    fi_y = 0;
+    poke_reset();
     fi_t = SECS(4);
 }
 
@@ -190,9 +185,9 @@ void __fastcall__ paw_at(u8 hx, u8 hy)
         k = sp_x > x ? sp_x - x : x - sp_x;
         if (d < 18 && k < 15) sp_state = SP_UP;
     }
-    if (fi_state == FI_RISE || fi_state == FI_UP) {
+    if (fi_kind != PK_FIRE && (fi_state == FI_RISE || fi_state == FI_UP)) {
         k = fi_x > x ? fi_x - x : x - fi_x;
-        if (k < 16 && y > FISH_RIM - 22 && y < FISH_RIM + 4) { fi_state = FI_DIVE; sfx(SFX_STOMP); }
+        if (k < 16 && y > fi_rim - 22 && y < fi_rim + 4) { fi_state = FI_DIVE; sfx(SFX_STOMP); }
     }
     if (b == NONE) return;
     fx_add(FX_HIT, x, y);
@@ -399,64 +394,12 @@ static void spider(void)
     }
 }
 
-/* ---- the fish: bubbles first, then its nose; it pokes a cat that stands on the tub ---- */
-static void fish(void)
-{
-    static u8 gap;
-    if (fi_t) --fi_t;
-    if (fi_state == FI_AWAY) {
-        if (fi_t) return;
-        fi_t = fps;
-        q = rand8();                            /* near a cat on the tub, or anywhere in it */
-        if (cat_plat[0] == FISH_PLAT) q = cat_px[0];
-        if (cat_plat[1] == FISH_PLAT && (q != cat_px[0] || (rand8() & 1))) q = cat_px[1];
-        fi_slot = NONE;
-        gap = 255;
-        for (k = 0; k < geo.ns; ++k) {          /* the nearest place without an object */
-            if (geo.spl[k] != FISH_PLAT || slot_used[k]) continue;
-            j = (geo.sbx[k] << 4) + 8;
-            d = j > q ? j - q : q - j;
-            if (d < gap) { gap = d; fi_slot = k; fi_x = j; }
-        }
-        if (fi_slot == NONE) return;
-        slot_used[fi_slot] = 1;                 /* kept free while the fish is out */
-        fi_state = FI_BUBBLES;
-        fi_lean = 0;
-        sfx(SFX_BLUB);
-    } else if (fi_state == FI_BUBBLES) {
-        if (!fi_t) { fi_state = FI_RISE; sfx(SFX_BLUB); }
-    } else if (fi_state == FI_DIVE) {
-        fi_lean = 0;
-        if (fi_y) fi_y -= 2;
-        else { slot_used[fi_slot] = 0; fi_state = FI_AWAY; fi_t = SECS(4) + rand8(); }
-    } else {
-        if (fi_state == FI_RISE) {
-            fi_y += 2;
-            if (fi_y == 16) { fi_state = FI_UP; fi_t = fps; }
-        } else if (!fi_t) { fi_state = FI_DIVE; return; }
-        if (fi_y < 8 || fi_lean) return;        /* one poke each time */
-        for (c = 0; c < 2; ++c) {
-            if (cat_plat[c] != FISH_PLAT || cat_inv[c]) continue;
-            d = cat_px[c];
-            k = d > fi_x ? d - fi_x : fi_x - d;
-            if (k >= 18) continue;
-            fi_lean = d > fi_x ? 3 : (u8)-3;
-            cat_inv[c] = fps;
-            cat_plat[c] = NONE;                 /* up it goes */
-            cat_vy[c] = -(s16)(k_jump >> 1);
-            sub_score(c, 10);
-            fx_add(FX_HIT, d, FISH_RIM - 8);
-            sfx(SFX_BITE);
-        }
-    }
-}
-
 void things_update(void)
 {
     objects();
     mice();
     spider();
-    if (ob_pals == FISH_ROOM * 6) fish();
+    poke();
     for (i = 0; i < 4; ++i) if (fx_t[i]) --fx_t[i];
     for (i = 0; i < 2; ++i) if (pop_t[i]) { --pop_t[i]; if (pop_t[i] & 1) --pop_y[i]; }
 }

@@ -1,4 +1,4 @@
-/* KAĶU NEDARBI: shared state. cc65 traps: engine/README.md "Rules learned the hard way". */
+/* MINKU NEDARBI: shared state. cc65 traps: engine/README.md "Rules learned the hard way". */
 #ifndef GAME_H
 #define GAME_H
 #include "riga8.h"
@@ -99,7 +99,13 @@ extern u8 sp_state, sp_x, sp_y, sp_tgt;
 #define SP_DOWN 1
 #define SP_WEAVE 2
 #define SP_UP 3
-/* the fish in the bathtub (one room only) */
+/* what pokes the cats in this room: the fish in the tub, the gnome in the drawer, the gas flame */
+extern u8 fi_kind, fi_rim;      /* the top of its platform */
+#define PK_FISH 0
+#define PK_GNOME 1
+#define PK_FIRE 2
+#define PK_INVADER 3            /* a pixel creature out of the study's computer and printer */
+#define PK_ALIEN 4              /* out of the sitting room's TV */
 extern u8 fi_state, fi_x, fi_y, fi_lean;
 extern u16 fi_t;
 #define FI_AWAY 0
@@ -107,7 +113,6 @@ extern u16 fi_t;
 #define FI_RISE 2
 #define FI_UP 3
 #define FI_DIVE 4
-#define FISH_RIM 176
 extern u8 fx_t[4], fx_x[4], fx_y[4], fx_type[4];
 #define FX_HIT 0
 #define FX_CRASH 1
@@ -142,6 +147,10 @@ void ui_over_frame(void);
 BANKED_END
 
 BANKED(3)
+void poke_reset(void);
+void poke(void);
+void poke_draw(void);
+void __fastcall__ poke_guide(u8 at);
 void ai_reset(void);
 void ai_think(void);                        /* sets cat_pad[c] */
 BANKED_END

@@ -8,6 +8,7 @@ static u8 i, j, x, y, a, t;
 static const u8 *src;
 #pragma bss-name (pop)
 static u8 turn;
+extern const u8 obj_pal[];
 
 static void quad(void)          /* 16x16 at x, y from src */
 {
@@ -80,19 +81,7 @@ static void group(void)         /* one group of things, i = 0..6 */
         src = spider_spr + ((frame & 8) && sp_state != SP_AWAY ? 4 : 0);
         quad();
     } else if (i == 6) {
-        if (fi_state == FI_AWAY) return;
-        if (fi_state == FI_BUBBLES) {
-            t = fi_t & 15;
-            oam_spr(fi_x - 8, FISH_RIM - 24 + t, S_BUB, 3 | OAM_BEHIND);
-            t = (fi_t + 8) & 15;
-            oam_spr(fi_x + 1, FISH_RIM - 24 + t, S_BUB, 3 | OAM_BEHIND);
-            return;
-        }
-        x = fi_x - 8 + fi_lean;                         /* the tub hides what is not out yet */
-        y = FISH_RIM - 1 - fi_y;
-        a = 3 | OAM_BEHIND;
-        src = fish_spr;
-        quad();
+        poke_draw();
     } else if (i == 3) {
         a = 3;
         for (j = 0; j < NOBJ; ++j) {
@@ -101,8 +90,8 @@ static void group(void)         /* one group of things, i = 0..6 */
             x = ob_px[j] - 8;
             y = ob_py[j] - 9;
             if (t == OB_WOB) x += (frame & 4) ? 1 : (u8)-1;
-            a = 3;
-            if (t == OB_FALL && (frame & 8)) a = 3 | OAM_FLIP_H;
+            a = obj_pal[ob_pals + ob_kind[j]] ? 3 : 1;      /* wooden things stay golden */
+            if (t == OB_FALL && (frame & 8)) a |= OAM_FLIP_H;
             src = obj_spr + ob_tiles + (ob_kind[j] << 2);
             if (a & OAM_FLIP_H) {
                 oam_spr(x, y, src[1], a);
@@ -174,8 +163,5 @@ void __fastcall__ draw_guide(u8 g)
     x = 24;
     quad();
     oam_spr(x + 4, y - 8, S_THREAD, 2);
-    a = 3;
-    y = 180 - ((g & 32) ? 2 : 0);
-    src = fish_spr;
-    quad();
+    poke_guide((g & 32) ? 178 : 180);
 }

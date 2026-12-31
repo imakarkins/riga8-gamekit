@@ -1,4 +1,4 @@
-# KAĶU NEDARBI: original music, minimalist. A quiet broken chord that slowly changes, a few plucked notes,
+# MINKU NEDARBI: original music, minimalist. A quiet broken chord that slowly changes, a few plucked notes,
 # and the two cats answering each other: MURIS meows low (mur), MINKA high (min).
 # Bass only on the triangle; the tune and the meows on pulse 1, so that sfx (pulse 2) never cut a meow.
 inst lead  vol=8,11,11,10,10,9,9,8,|8 duty=2 vib=14,2,5 rel=2

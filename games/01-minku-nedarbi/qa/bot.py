@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""KAĶU NEDARBI QA: plays the ROM through RAM (labels from build/labels.txt). Exit 0 = PASS.
+"""MINKU NEDARBI QA: plays the ROM through RAM (labels from build/labels.txt). Exit 0 = PASS.
 
-    python3 qa/bot.py [--only menu,rules,ways,round,ways1,round1,ways2,round2,fish,place,save] [--seed N]
+    python3 qa/bot.py [--only menu,rules,ways,round,ways1,round1,ways2,round2,ways3,round3,ways4,round4,poke,place,save] [--seed N]
     PYTHONPATH=../../qa/harness/infones/as_cynes python3 qa/bot.py     # the console's core
 """
 import argparse
@@ -15,7 +15,7 @@ from cynes import NES  # noqa: E402
 import romlabels  # noqa: E402
 
 BUILD = os.path.join(HERE, "..", "build")
-ROM = os.path.join(BUILD, "kaku-nedarbi.nes")
+ROM = os.path.join(BUILD, "minku-nedarbi.nes")
 LAB = romlabels.load(os.path.join(BUILD, "labels.txt"))
 A, B, SELECT, START, UP, DOWN, LEFT, RIGHT = 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01
 TITLE, MENU, READY, PLAY, PAUSE, TIMEUP, OVER, GUIDE = range(8)
@@ -119,10 +119,9 @@ def t_menu():
     check(g.v("state") == MENU, "and B skips it")
     g.press(DOWN), g.press(DOWN), g.press(RIGHT)
     check(g.v("room") == 1, "the room can be changed")
-    g.press(RIGHT), g.press(RIGHT), g.press(START), g.press(START)
-    check(g.v("state") == MENU, "a room that is not built yet does not start")
-    g.press(LEFT), g.press(LEFT), g.press(LEFT)
-    check(g.v("room") == 0, "back to the living room")
+    for _ in range(4):
+        g.press(RIGHT)
+    check(g.v("room") == 0, "five rooms, and round again")
     g.press(DOWN), g.press(RIGHT)
     check(g.v("day") == 1, "day can be chosen")
     lang = g.v("lang")
@@ -252,7 +251,7 @@ def t_rules():
 def t_place():
     """two objects of a kind are not put side by side"""
     pairs = both = 0
-    for room in range(3):
+    for room in range(5):
         g = Game()
         g.start(2, room)
         g.quiet()
@@ -268,35 +267,37 @@ def t_place():
     check(pairs > 300 and both <= pairs // 100, f"{both} of {pairs} neighbours are the same thing")
 
 
-def t_fish():
-    """the fish in the bathtub: bubbles, then its nose, and it pokes the cat on the tub"""
-    g = Game()
-    g.start(2, 2)
-    tub = next(p for p in range(g.geo("np", 0)) if g.geo("x1", p) - g.geo("x0", p) > 100 and p)
-    for who in (0, 1):
-        for x, plat, y, want in ((190, tub, 176, 90), (190, 0, 208, 100)):
-            g.quiet(), g.step(0, 30), g.quiet()
-            g.cat(who, x, y, plat), g.cat(1 - who, 40, 208, 0)
-            g.setw("score", 100, 0), g.setw("score", 100, 1), g.setw("fi_t", 1)
-            g.step(0, 3)
-            f = g.f
-            check(g.v("fi_state") == 1, "bubbles first")
-            g.set("fi_x", x)
-            g.until(lambda: g.v("fi_state") == 3, 200)
-            check(50 <= g.f - f <= 75, f"its nose comes out {(g.f - f) / 60:.1f} s later")
-            g.step(0, 10)
-            check((g.w("score", who), g.w("score", 1 - who)) == (want, 100), f"cat {who} {'on the tub: -10' if want == 90 else 'on the floor is safe'}")
-            check(g.until(lambda: g.v("fi_state") == 0, 120), "it goes back under")
-            check(g.w("score", who) == want, "one poke at a time")
-        g.quiet(), g.step(0, 60), g.quiet()
-        for j in range(10):
-            g.set("ob_state", 0, j), g.setw("ob_t", 9999, j)
-        g.cat(who, 172, 176, tub, 0), g.set("fi_x", 192), g.set("fi_y", 16), g.set("fi_lean", 0), g.setw("fi_t", 60), g.set("fi_state", 3), g.setw("score", 100, who)
-        g.step(n=2, **({"p1": B} if who == 0 else {"p2": B})), g.step(0, 9)
-        check(g.v("fi_state") == 4 and g.w("score", who) == 100, "a paw sends it under")
-    h = Game()
-    h.start(2, 0)
-    check(not h.until(lambda: h.v("fi_state") != 0, 900), "no fish in the living room")
+def t_poke():
+    """each room's own trouble: a warning, then it is out and pokes the cat that stands there"""
+    for room, name, x, top, gap in ((2, "the fish", 184, 176, 20), (0, "the gnome", 216, 160, 20), (1, "the gas flame", 168, 160, 20), (4, "the TV alien", 216, 144, 20),
+                                  (3, "the computer's creature", 136, 144, 16), (3, "the printer's creature", 168, 160, 16)):
+        g = Game()
+        g.start(2, room)
+        plat = next(p for p in range(1, g.geo("np", 0)) if g.geo("x0", p) < x < g.geo("x1", p) and g.geo("y", p) == top)
+        for who in (0, 1):
+            for p, y, want in ((plat, top, 90), (0, 208, 100)):
+                g.quiet(), g.step(0, 30), g.quiet()
+                g.cat(who, x, y, p), g.cat(1 - who, 40, 208, 0)
+                for j in range(10):
+                    g.set("ob_state", 0, j), g.setw("ob_t", 9999, j)
+                for s in range(32):
+                    g.set("slot_used", 0, s)
+                g.setw("score", 100, 0), g.setw("score", 100, 1), g.setw("fi_t", 1)
+                g.step(0, 3)
+                f = g.f
+                ok = g.v("fi_state") == 1
+                if room == 3:
+                    g.set("fi_plat", plat), g.set("fi_rim", top)
+                g.set("fi_x", x)
+                g.until(lambda: g.v("fi_state") == 3, 200)
+                ok = ok and 50 <= g.f - f <= 75
+                g.step(0, 10)
+                ok = ok and (g.w("score", who), g.w("score", 1 - who)) == (want, 100) and g.until(lambda: g.v("fi_state") == 0, 120)
+                check(ok and g.w("score", who) == want, f"{name}, cat {who} {'there: warned, then -10 once' if want == 90 else 'on the floor: safe'}")
+            g.quiet(), g.step(0, 60), g.quiet()
+            g.cat(who, x - gap, top, plat, 0), g.set("fi_rim", top), g.set("fi_x", x), g.set("fi_y", 16), g.set("fi_lean", 0), g.setw("fi_t", 60), g.set("fi_state", 3), g.setw("score", 100, who)
+            g.step(n=2, **({"p1": B} if who == 0 else {"p2": B})), g.step(0, 9)
+            check((g.v("fi_state") == 4) == (room != 1), "a paw sends it away" if room != 1 else "a paw does not put the flame out")
 
 
 def t_ways(room=0):
@@ -379,7 +380,7 @@ def t_save():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--only", default="menu,rules,ways,round,ways1,round1,ways2,round2,fish,place,save")
+    ap.add_argument("--only", default="menu,rules,ways,round,ways1,round1,ways2,round2,ways3,round3,ways4,round4,poke,place,save")
     a = ap.parse_args()
     for t in a.only.split(","):
         print(f"-- {t}")

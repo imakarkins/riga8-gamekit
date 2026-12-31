@@ -82,8 +82,6 @@ def title(im, text, y, s):
     cells = []
     for ch in text:
         rows, top = glyph(ch)
-        if ch == "Ķ":
-            rows = rows + [".#..."]             # a clear comma under it, also at 44 x 60
         cells += [(x + i * s, y + (j - top) * s, j - top) for j, r in enumerate(rows) for i, v in enumerate(r) if v == "#"]
         x += 6 * s
     for a, b, _ in cells:
@@ -103,8 +101,8 @@ def cover():
         paw(d, x, 158, b, l)
     v = vase()
     im.paste(v, (42, 151), v)
-    title(im, "KAĶU", 8, 5)
-    title(im, "NEDARBI", 63, 3)
+    title(im, "MINKU", 12, 5)
+    title(im, "NEDARBI", 60, 3)
     ImageDraw.Draw(im).rectangle([0, 0, 159, 215], outline=K, width=2)
     return im
 

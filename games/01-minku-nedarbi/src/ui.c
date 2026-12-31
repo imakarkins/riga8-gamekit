@@ -81,7 +81,6 @@ static void values(void)            /* rendering on: at most two lines a frame *
 }
 static void values2(void)
 {
-    buf_str(NT_ADR(14, 8), tx(room >= ROOMS_BUILT ? TX_SOON : TX_NOSOON));
     buf_str(NT_ADR(14, 10), tx(TX_EVENING + day));
     buf_num(NT_ADR(14, 23), best[room], 5);
 }
@@ -99,7 +98,6 @@ static void menu_draw(void)
     put_str(NT_ADR(3, 23), tx(TX_BEST));
     put_str(NT_ADR(14, 4), tx(players == 2 ? TX_P2 : TX_P1));
     put_str(NT_ADR(14, 7), tx(TX_R0 + room));
-    put_str(NT_ADR(14, 8), tx(room >= ROOMS_BUILT ? TX_SOON : TX_NOSOON));
     put_str(NT_ADR(14, 10), tx(TX_EVENING + day));
     put_num(NT_ADR(14, 23), best[room], 5);
     ppu_on();
@@ -122,8 +120,8 @@ u8 ui_menu_frame(void)
     if (p & (BTN_DOWN | BTN_SELECT)) { ++cur; if (cur == ITEMS) cur = 0; ui_snd_move(); }
     if (cur == M_GO) {
         if (p & (BTN_A | BTN_START)) {
-            if (room >= ROOMS_BUILT) { ui_snd_back(); cur = M_ROOM; }      /* not built yet */
-            else { ui_snd_open(); return 1; }
+            ui_snd_open();
+            return 1;
         }
     } else if (cur == M_GUIDE && (p & (BTN_A | BTN_START))) {
         ui_snd_open();
@@ -136,8 +134,8 @@ u8 ui_menu_frame(void)
         if (cur == M_PLAYERS) players ^= 3;
         else if (cur == M_DAY) day ^= 1;
         else if (cur == M_ROOM) {
-            if (p & BTN_LEFT) room = room ? room - 1 : 4;
-            else room = room == 4 ? 0 : room + 1;
+            if (p & BTN_LEFT) room = room ? room - 1 : ROOMS_BUILT - 1;
+            else room = room == ROOMS_BUILT - 1 ? 0 : room + 1;
         } else { lang ^= 1; menu_draw(); }
         values();
         later = 1;
@@ -167,7 +165,7 @@ static void guide_draw(void)
 {
     static u8 a, r;
     text_screen();
-    r = page == 1 && room < ROOMS_BUILT ? room : 0;
+    r = page == 1 ? room : 0;
     chr_page(1 + (r << 1));
     pal_all(room_pals + ((u16)r << 6));
     centre(2, page == 0 ? TX_G1 : page == LAST_PAGE ? TX_G3 : TX_R0 + r);
