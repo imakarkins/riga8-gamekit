@@ -1,0 +1,99 @@
+# KAĶU NEDARBI: original music, minimalist. A quiet broken chord that slowly changes, a few plucked notes,
+# and the two cats answering each other: MURIS meows low (mur), MINKA high (min).
+# Bass only on the triangle; the tune and the meows on pulse 1, so that sfx (pulse 2) never cut a meow.
+inst lead  vol=8,11,11,10,10,9,9,8,|8 duty=2 vib=14,2,5 rel=2
+inst soft  vol=6,7,6,5,4,3,2,1,0 duty=2
+inst bassl vol=15*16,0
+inst pluck vol=9,11,10,9,8,7,6,5,5,4,4,3,3,2,2,1,1,0 duty=2
+inst drop  vol=4,5,5,4,4,3,3,2,2,1,1,0 duty=2
+inst bass  vol=15*14,0
+# mi-a-u: thin, open, round; up into the note, then sliding away
+inst mur   vol=3,6,8,10,11,11,11,11,11,10,10,10,10,9,9,9,8,8,8,7,7,6,6,5,5,4,4,3,3,2,2,1,1,0 duty=0,0,0,0,0,1,1,1,1,1,1,1,1,1,2 pitch=4,5,6,6,6,5,4,3,1,0,0,0,-1,-2,-3,-4,-5,-6,-6,-6,-6,-5,-5,-4,-4,-3,-2,0
+inst min   vol=4,7,9,10,11,11,11,10,10,10,9,9,8,8,7,7,6,6,5,4,4,3,2,2,1,1,0 duty=0,0,0,0,1,1,1,1,1,1,1,2 pitch=3,4,5,5,4,3,2,1,0,0,0,-1,-2,-3,-3,-4,-4,-4,-4,-3,-3,-2,-2,0
+drum kick  n12 vol=12,10,7,4,2,0 arp=0,1,2,3
+drum snare n6  vol=9,8,6,5,4,3,2,1,0 arp=0,0,1
+drum hat   n1  vol=5,3,1,0
+drum tap   n10 vol=7,5,3,1,0
+drum tick  n2  vol=4,2,1,0
+
+pat m1 @pluck E5:4 r:2 D5:2 C5:4 r:4 | @mur A4:10 r:6
+pat m2 @pluck E5:4 r:2 G5:2 A5:4 r:4 | @min E5:8 r:8
+pat m3 @pluck D5:4 r:2 C5:2 A4:4 r:4 | @mur G4:10 r:6
+pat m4 @pluck C5:4 B4:4 A4:4 r:4 | @mur A4:8 @min E5:8
+pat m5 @min C5:8 r:8 | @mur A4:10 r:6 | @min D5:8 r:8 | @mur G4:10 r:6
+pat m6 @min E5:6 r:2 @min E5:6 r:2 | @mur C5:10 r:6 | @pluck A4:4 C5 E5 r | @mur A4:8 @min A5:8
+pat o1 @drop A4:4 C5 E5 C5
+pat o2 @drop A4:4 C5 F5 C5
+pat o3 @drop B4:4 D5 G5 D5
+pat o4 @drop A4:4 D5 F5 D5
+pat b1 @bass A2:4 r:8 E3:2 r | A2:4 r:12
+pat b5 @bass A2:4 r:12
+pat t1 tap:8 tick:4 tick
+pat t2 tap:6 tick:2 tick:4 tap:2 tick
+
+song play bpm=100 rpb=4 swing=54
+0: label=top call m1 call m2 call m3 call m4 call m1 call m2 call m3 call m4 call m5 call m6 call m1 call m3 call m2 call m4 goto=top
+1: label=top call o1 x2 call o2 x2 call o3 x2 call o1 x2 call o1 x2 call o4 x2 call o3 x2 call o1 x2 r:64 call o1 x2 call o1 x2 call o1 x2 call o4 x2 call o2 x2 call o1 x2 goto=top
+2: label=top r:64 r:64 call b1 call b1 +5 call b1 -2 call b1 call b1 call b1 -2 call b1 +3 call b1 call b1 call b1 +5 call b1 -4 call b1 goto=top
+3: label=top r:64 r:64 call t1 x8 r:64 call t1 x4 call t2 x8 goto=top
+
+# Title: "Bēdu, manu lielu bēdu", traditional, from docs/melodies/bedu-manu-lielu-bedu.abc (F major, as printed:
+# both halves repeated; the first time an octave lower), then two bars of meows back to the top.
+pat bv @lead F5:4 F5 A5 G5:2 F5 | E5:4 D5 C5:6 C5:2 | G5:4 G5 Bb5 A5:2 G5 | G5:4 F5 F5:8
+pat br @lead C6:4 C6 C6 C6 | D6:2 C6 Bb5 A5 G5:6 F5:2 | E5:4 C5 C5 D5:2 E5 | F5:4 F5 F5:8
+pat sf @soft r:4 A4:2 r r:4 C5:2 r
+pat sc @soft r:4 G4:2 r r:4 Bb4:2 r
+pat sb @soft r:4 Bb4:2 r r:4 G4:2 r
+pat bs @bass F3:4 r:2 C3:2 F3:4 r:4
+pat bc @bass C3:4 r:2 G2:2 C3:4 r:4
+pat bb @bass Bb2:4 r:4 C3:4 r:4
+pat dv kick:4 hat snare hat
+
+song title bpm=120 rpb=4 swing=54
+0: label=top call bv -12 call bv call br x2 @mur C5:10 r:6 | @min F5:8 @min F5:8 goto=top
+1: label=top call sf call sc call sc call sf call sf call sc call sc call sf call sf call sb call sc call sf call sf call sb call sc call sf r:32 goto=top
+2: label=top call bs call bc call bc call bs call bs call bc call bc call bs call bs call bb call bc call bs call bs call bb call bc call bs @bass F3:4 r:12 | C3:4 r:12 goto=top
+3: label=top r:64 call dv x12 r:32 goto=top
+
+song win bpm=140 rpb=4
+0: @lead C5:2 E5 G5 E5 A5:4 G5:2 E5 F5 E5 D5 G5 C6:8 r:8
+1: @soft r:4 E4:4 r:2 C5:4 r:2 A4:4 B4:4 E5:8 r:8
+2: @bassl C3:4 r:4 F3:4 C3:4 G3:4 G2:4 C3:8 r:8
+3: kick:4 hat snare hat kick snare kick:8 r:8
+
+inst i_jump vol=7,8,7,6,5,4,3,2,1,0 duty=2 pitch=6,8,10,12,12,12
+sfx jump ch=1
+@i_jump A4:10
+inst i_paw vol=6,8,6,4,2,0
+sfx paw ch=3
+@i_paw n3:6
+inst i_hit vol=13,10,7,4,2,0 duty=2 arp=0,-5,-9
+sfx hit ch=1
+@i_hit E4:7
+inst i_knock vol=12,12,11,10,9,8,7,6,5,4,3,2,1,0 duty=2 arp=0,0,0,4,4,4,7,7,7,12
+sfx knock ch=1
+@i_knock G4:14
+inst i_crash vol=13,14,12,9,11,8,6,8,5,4,5,3,2,2,1,1,0
+sfx crash ch=3
+@i_crash n4:3 n2:4 n5:4 n1:6
+inst i_hurt vol=9,11,12,12,11,11,10,9,8,7,6,5,4,3,2,1,0 duty=1 pitch=20,16,10,4,0,-4,-8,-10,-12,-14
+sfx hurt ch=1
+@i_hurt A4:18
+inst i_stomp vol=10,11,10,8,6,4,2,0 duty=1 pitch=8,8,-6,-6,8,8
+sfx stomp ch=1
+@i_stomp E6:8
+inst i_bite vol=11,10,8,6,4,3,2,1,0 duty=1 arp=0,-1,-3,-4,-6,-7
+sfx bite ch=1
+@i_bite C5:10
+inst i_web vol=5,6,5,4,5,4,3,2,1,0 duty=1 arp=0,5,0,5,0,3
+sfx web ch=1
+@i_web B5:10
+inst i_tick vol=9,8,5,3,1,0 duty=2
+sfx tick ch=1
+@i_tick A5:6
+inst i_pop vol=4,5,5,4,3,2,1,0 duty=2 arp=0,0,5,5,9
+sfx pop ch=1
+@i_pop E5:8
+inst i_blub vol=5,7,7,5,3,1,4,6,6,4,2,0 duty=2 pitch=-12,-6,0,8,14,14,-8,0,8,16,22,22
+sfx blub ch=1
+@i_blub G4:12
