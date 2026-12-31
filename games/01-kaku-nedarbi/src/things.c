@@ -58,9 +58,14 @@ static void place(void)
     ob_px[i] = q;
     ob_py[i] = d - 8;
     k = kind_pick[rand8() & 15];
-    for (;;) {                      /* never more than two of a kind: always a choice of weights */
+    for (q = 0; q < 12; ++q) {      /* never more than two of a kind, and never side by side (if it can be helped) */
         d = 0;
-        for (j = 0; j < NOBJ; ++j) if (ob_state[j] != OB_GONE && ob_kind[j] == k) ++d;
+        for (j = 0; j < NOBJ; ++j) {
+            if (ob_state[j] == OB_GONE || ob_kind[j] != k) continue;
+            ++d;
+            if (q < 6 && geo.sby[ob_slot[j]] == geo.sby[ob_slot[i]]
+                && (u8)(geo.sbx[ob_slot[j]] - geo.sbx[ob_slot[i]] + 1) < 3) d = 2;
+        }
         if (d < 2) break;
         if (++k == 6) k = 0;
     }

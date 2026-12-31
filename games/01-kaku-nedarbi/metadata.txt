@@ -7,6 +7,8 @@ modes: versus cpu
 shelf: action
 year: 2026
 developer: Dark-n-Stormy
+hero-shot: docs/hero.png
+slides: docs/title.png docs/living-room.png docs/kitchen-day.png docs/bathroom.png docs/bathroom-day.png
 clip: 1300
 
 Night falls over the old town, the people are asleep, and two cats have ninety seconds alone with the house. Muris is grey and striped, Minka is gold, and neither can leave a vase where it stands.

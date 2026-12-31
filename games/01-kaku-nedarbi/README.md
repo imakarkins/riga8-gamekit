@@ -25,10 +25,10 @@ and tables and swipe things off with a paw. One player against the computer's ca
 
 `art.py` (pages, tiles, route tables) with `sprites.py`, `rooms.py`, `texts.py`; `songs.txt` (title: the folk tune
 "Bēdu, manu lielu bēdu" from docs/melodies; the rest is original); `src/cats.c` movement, `things.c` objects / mice / spider, `ai.c` the computer's cat,
-`ui.c` text screens, `draw.c` sprites, `rooms.c` geometry, `scenes.c` + `nt5.c`, `nt6.c` pictures, `main.c` states. A new room is a function in
+`cover.py` the box and the hero picture (docs/); `ui.c` text screens, `draw.c` sprites, `rooms.c` geometry, `scenes.c` + `nt5.c`, `nt6.c` pictures, `main.c` states. A new room is a function in
 `rooms.py` (drawn for evening and day) plus `CHR_KB` + 16; the computer's routes are worked out by the build.
 
 The how-to (three pages: controls, the chosen room's objects, mice / spider / fights) opens after the title
 the first time and from the menu; the menu also chooses evening or day.
 
-QA: `python3 qa/bot.py` (parts: `--only menu,rules,ways,round,ways1,round1,ways2,round2,fish,save`). Results: PROGRESS.md.
+QA: `python3 qa/bot.py` (parts: `--only menu,rules,ways,round,ways1,round1,ways2,round2,fish,place,save`). Results: PROGRESS.md.

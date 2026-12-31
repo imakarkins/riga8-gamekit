@@ -9,10 +9,11 @@
 - Milestone 3 (2026-12-31): kitchen and bathroom, evening and day, each with six objects of its own. Every object pays
   the same (the person's wish), only height multiplies. Title song: "Bēdu, manu lielu bēdu". The kitchen was approved.
 - The fish in the bathtub (asked for 2026-12-31): out every 4-8 s, one poke each time.
+- After the first try on the real console (2026-12-31): game card, box and hero picture (checked in riga8-fw's home_host);
+  two objects of a kind never side by side; names and points in each cat's colours.
 
 ## Next
 - The person looks at the bathroom. Then the bedroom and the attic (menu shows them as "DRĪZUMĀ"), sketches first.
-- docs/cover.png and docs/hero.png, make covers, make pack; who is credited on the title and card.
 
 ## QA
 - qa/bot.py: PASS on cynes and InfoNES. Round 5425-5432 frames (22-24 slow frames in 90 s).

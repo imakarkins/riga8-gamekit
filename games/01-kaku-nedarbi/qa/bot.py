@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """KAĶU NEDARBI QA: plays the ROM through RAM (labels from build/labels.txt). Exit 0 = PASS.
 
-    python3 qa/bot.py [--only menu,rules,ways,round,ways1,round1,ways2,round2,fish,save] [--seed N]
+    python3 qa/bot.py [--only menu,rules,ways,round,ways1,round1,ways2,round2,fish,place,save] [--seed N]
     PYTHONPATH=../../qa/harness/infones/as_cynes python3 qa/bot.py     # the console's core
 """
 import argparse
@@ -249,6 +249,25 @@ def t_rules():
     check(g.w("score", 0) == 0, "points never go below zero")
 
 
+def t_place():
+    """two objects of a kind are not put side by side"""
+    pairs = both = 0
+    for room in range(3):
+        g = Game()
+        g.start(2, room)
+        g.quiet()
+        for _ in range(60):
+            on = [(g.geo("sby", g.v("ob_slot", i)), g.geo("sbx", g.v("ob_slot", i)), g.v("ob_kind", i)) for i in range(10) if g.v("ob_state", i) == ON]
+            near = [(a, b) for a in on for b in on if a[0] == b[0] and a[1] + 1 == b[1]]
+            pairs, both = pairs + len(near), both + sum(a[2] == b[2] for a, b in near)
+            for i in range(10):
+                g.set("ob_state", 0, i), g.setw("ob_t", 2 + i, i)
+            for s in range(32):
+                g.set("slot_used", 0, s)
+            g.step(0, 14)
+    check(pairs > 300 and both <= pairs // 100, f"{both} of {pairs} neighbours are the same thing")
+
+
 def t_fish():
     """the fish in the bathtub: bubbles, then its nose, and it pokes the cat on the tub"""
     g = Game()
@@ -360,7 +379,7 @@ def t_save():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--only", default="menu,rules,ways,round,ways1,round1,ways2,round2,fish,save")
+    ap.add_argument("--only", default="menu,rules,ways,round,ways1,round1,ways2,round2,fish,place,save")
     a = ap.parse_args()
     for t in a.only.split(","):
         print(f"-- {t}")

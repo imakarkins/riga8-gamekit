@@ -253,10 +253,13 @@ u8 ui_guide_frame(void)
 }
 
 /* ---- in the room ---- */
+extern const u8 hud_names[];
 void ui_hud(void)                   /* rendering off */
 {
-    put_str(NT_ADR(2, 1), "MURIS");
-    put_str(NT_ADR(25, 1), "MINKA");
+    vram_adr(NT_ADR(1, 1));             /* each name on its plate, in the cat's own colours */
+    vram_write(hud_names, 7);
+    vram_adr(NT_ADR(24, 1));
+    vram_write(hud_names + 7, 7);
     centre(1, TX_TIME);
 }
 

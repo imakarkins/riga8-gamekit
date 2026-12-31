@@ -92,11 +92,28 @@ void __fastcall__ sub_score(u8 who, u8 pts)
     popup(who, pts, '-');
 }
 
+extern const u8 hud_dig[];
+static const u16 tens[] = { 10000, 1000, 100, 10 };
+static void __fastcall__ points(u8 who)     /* on the cat's plate, under its name */
+{
+    static u8 b[7], n, d;
+    static u16 v;
+    v = score[who];
+    b[0] = b[6] = HUD_PLATE;
+    for (n = 0; n < 4; ++n) {
+        d = 0;
+        while (v >= tens[n]) { v -= tens[n]; ++d; }
+        b[n + 1] = hud_dig[d];
+    }
+    b[5] = hud_dig[(u8)v];
+    buf_write(who ? NT_ADR(24, 2) : NT_ADR(1, 2), b, 7);
+}
+
 static void hud_update(void)
 {
     static u8 b[4], s;
-    if (score_dirty[0]) { score_dirty[0] = 0; buf_num(NT_ADR(2, 2), score[0], 5); }
-    else if (score_dirty[1]) { score_dirty[1] = 0; buf_num(NT_ADR(25, 2), score[1], 5); }
+    if (score_dirty[0]) { score_dirty[0] = 0; points(0); }
+    else if (score_dirty[1]) { score_dirty[1] = 0; points(1); }
     if (time_dirty) {
         time_dirty = 0;
         s = secs_left;
